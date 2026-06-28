@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌊 Wira Laut: Selamatkan Laut Kita!</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root {
+    --ocean-deep: #0a3d62;
+    --ocean-mid: #1e6fa8;
+    --ocean-bright: #3498db;
+    --ocean-light: #74b9ff;
+    --ocean-foam: #dff9fb;
+    --sun-yellow: #f9ca24;
+    --sun-warm: #f0932b;
+    --coral: #ff6b6b;
+    --leaf: #6ab04c;
+    --leaf-light: #badc58;
+    --white: #ffffff;
+    --sand: #ffeaa7;
+    --plastic-bad: #e17055;
+    --text-dark: #2d3436;
+    --text-mid: #636e72;
+    --card-bg: rgba(255,255,255,0.95);
+    --shadow: 0 8px 32px rgba(10,61,98,0.18);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(180deg, #87CEEB 0%, #0a3d62 40%, #1e6fa8 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* WAVE ANIMATIONS */
+  .wave-bg {
+    position: fixed; bottom: 0; left: 0; width: 100%; height: 120px;
+    pointer-events: none; z-index: 0;
+  }
+  .wave-bg svg { width: 200%; height: 100%; animation: waveMove 8s linear infinite; }
+  @keyframes waveMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* BUBBLES */
+  .bubble {
+    position: fixed; border-radius: 50%;
+    background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.3);
+    animation: bubbleRise linear infinite; pointer-events: none; z-index: 0;
+  }
+  @keyframes bubbleRise {
+    0% { transform: translateY(100vh) scale(1); opacity: 0.7; }
+    100% { transform: translateY(-100px) scale(1.3); opacity: 0; }
+  }
+
+  /* SCREEN SYSTEM */
+  .screen {
+    position: relative; z-index: 10; min-height: 100vh;
+    display: none; flex-direction: column; align-items: center;
+    padding: 20px 16px 100px; gap: 20px;
+  }
+  .screen.active { display: flex; }
+
+  /* SCORE BAR */
+  #scorebar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: linear-gradient(135deg, var(--ocean-deep), var(--ocean-mid));
+    padding: 10px 20px; display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    display: none;
+  }
+  #scorebar .label { color: var(--ocean-light); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  #scorebar .value { color: var(--sun-yellow); font-family: 'Fredoka One', sans-serif; font-size: 22px; }
+  #scorebar .badge { background: var(--sun-yellow); color: var(--ocean-deep); padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 800; }
+
+  /* CARDS */
+  .card {
+    background: var(--card-bg); border-radius: 24px;
+    padding: 28px 24px; box-shadow: var(--shadow);
+    width: 100%; max-width: 600px;
+    border: 3px solid rgba(255,255,255,0.8);
+  }
+
+  /* TITLES */
+  h1 {
+    font-family: 'Fredoka One', sans-serif;
+    color: white; text-align: center;
+    text-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    line-height: 1.2;
+  }
+  h1.main { font-size: clamp(32px, 8vw, 56px); }
+  h2 {
+    font-family: 'Fredoka One', sans-serif;
+    color: var(--ocean-deep); font-size: clamp(20px, 5vw, 28px);
+    text-align: center; margin-bottom: 8px;
+  }
+  h3 { color: var(--ocean-mid); font-size: 16px; margin-bottom: 12px; }
+
+  p { color: var(--text-dark); font-size: 15px; line-height: 1.6; }
+  .subtext { color: white; text-align: center; font-size: 16px; font-weight: 600; text-shadow: 0 2px 8px rgba(0,0,0,0.4); max-width: 500px; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 14px 28px; border-radius: 50px; border: none; cursor: pointer;
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 16px;
+    transition: all 0.2s; box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    text-decoration: none;
+  }
+  .btn:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+  .btn:active { transform: translateY(1px) scale(0.98); }
+  .btn-primary { background: linear-gradient(135deg, var(--sun-yellow), var(--sun-warm)); color: var(--ocean-deep); }
+  .btn-secondary { background: linear-gradient(135deg, var(--ocean-bright), var(--ocean-mid)); color: white; }
+  .btn-green { background: linear-gradient(135deg, var(--leaf-light), var(--leaf)); color: white; }
+  .btn-danger { background: linear-gradient(135deg, #fd79a8, var(--coral)); color: white; }
+  .btn-lg { padding: 18px 40px; font-size: 20px; }
+  .btn-sm { padding: 10px 20px; font-size: 14px; }
+
+  /* OPTION BUTTONS */
+  .options { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .option-btn {
+    background: white; border: 3px solid var(--ocean-light); border-radius: 16px;
+    padding: 14px 20px; cursor: pointer; text-align: left;
+    font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 700;
+    color: var(--text-dark); transition: all 0.2s;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .option-btn:hover { border-color: var(--ocean-mid); background: var(--ocean-foam); transform: translateX(4px); }
+  .option-btn.correct { border-color: var(--leaf); background: #d4edda; color: var(--leaf); }
+  .option-btn.wrong { border-color: var(--coral); background: #ffeef0; color: var(--coral); }
+  .option-btn.disabled { pointer-events: none; opacity: 0.7; }
+  .option-letter {
+    background: var(--ocean-light); color: var(--ocean-deep);
+    width: 32px; height: 32px; border-radius: 50%; display: flex;
+    align-items: center; justify-content: center; font-size: 14px; font-weight: 800; flex-shrink: 0;
+  }
+
+  /* FEEDBACK BOX */
+  .feedback {
+    border-radius: 16px; padding: 16px 20px; margin-top: 14px;
+    font-size: 15px; font-weight: 700; display: none; text-align: center;
+  }
+  .feedback.correct { background: #d4edda; color: #155724; border: 2px solid var(--leaf); }
+  .feedback.wrong { background: #ffeef0; color: #721c24; border: 2px solid var(--coral); }
+
+  /* OCEAN SCENE */
+  .ocean-scene {
+    background: linear-gradient(180deg, #87ceeb 0%, #2980b9 40%, #1e6fa8 100%);
+    border-radius: 24px; position: relative; overflow: hidden;
+    width: 100%; max-width: 600px; height: 300px;
+    border: 4px solid rgba(255,255,255,0.6);
+    cursor: default;
+  }
+  .ocean-scene .sun { position: absolute; top: 20px; right: 30px; font-size: 40px; animation: sunPulse 3s ease-in-out infinite; }
+  @keyframes sunPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  .ocean-scene .clouds { position: absolute; top: 15px; left: 20px; font-size: 28px; animation: cloudDrift 12s linear infinite; }
+  @keyframes cloudDrift { 0% { transform: translateX(-40px); } 50% { transform: translateX(40px); } 100% { transform: translateX(-40px); } }
+  .ocean-scene .fish-swim { position: absolute; bottom: 60px; left: -60px; font-size: 28px; animation: fishSwim 10s linear infinite; }
+  @keyframes fishSwim { 0% { left: -60px; } 100% { left: 110%; } }
+  .trash-item {
+    position: absolute; font-size: 32px; cursor: pointer;
+    transition: transform 0.15s, opacity 0.3s;
+    animation: trashFloat 3s ease-in-out infinite;
+    user-select: none;
+  }
+  .trash-item:hover { transform: scale(1.2) rotate(5deg) !important; }
+  .trash-item.collected { animation: collectAnim 0.4s ease forwards; pointer-events: none; }
+  @keyframes trashFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes collectAnim {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.5) rotate(15deg); opacity: 0.8; }
+    100% { transform: scale(0) rotate(30deg); opacity: 0; }
+  }
+  .score-pop {
+    position: absolute; font-family: 'Fredoka One', sans-serif;
+    font-size: 22px; color: var(--sun-yellow); text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    pointer-events: none; animation: scorePop 1s ease forwards;
+  }
+  @keyframes scorePop { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-60px); opacity: 0; } }
+
+  /* COMPARISON SCENE */
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 600px; }
+  .compare-card {
+    background: var(--card-bg); border-radius: 20px; padding: 16px;
+    text-align: center; box-shadow: var(--shadow); cursor: pointer;
+    transition: all 0.2s; border: 3px solid transparent;
+  }
+  .compare-card:hover { transform: translateY(-4px); }
+  .compare-card.good { border-color: var(--leaf); background: #f0fff4; }
+  .compare-card.bad { border-color: var(--coral); background: #fff5f5; }
+  .compare-card .scene-big { font-size: 48px; margin-bottom: 8px; }
+  .compare-card h4 { font-family: 'Fredoka One', sans-serif; font-size: 16px; }
+  .compare-card .details { font-size: 12px; margin-top: 6px; color: var(--text-mid); line-height: 1.5; }
+
+  /* INFO CARD POP */
+  .info-popup {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 500; padding: 20px; animation: fadeIn 0.3s;
+  }
+  .info-popup .inner {
+    background: white; border-radius: 28px; padding: 32px 28px;
+    max-width: 380px; width: 100%; text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: popIn 0.3s ease;
+  }
+  @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .info-popup .emoji-big { font-size: 64px; margin-bottom: 12px; }
+  .info-popup h3 { font-family: 'Fredoka One', sans-serif; color: var(--ocean-deep); font-size: 20px; margin-bottom: 10px; }
+  .info-popup p { color: var(--text-mid); font-size: 15px; line-height: 1.6; margin-bottom: 20px; }
+
+  /* PROGRESS */
+  .progress-bar {
+    width: 100%; max-width: 600px; height: 12px;
+    background: rgba(255,255,255,0.3); border-radius: 10px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--sun-yellow), var(--sun-warm));
+    border-radius: 10px; transition: width 0.5s ease;
+  }
+  .progress-label { color: rgba(255,255,255,0.9); font-size: 13px; font-weight: 700; }
+
+  /* LEVEL BADGE */
+  .level-badge {
+    background: linear-gradient(135deg, var(--sun-yellow), var(--sun-warm));
+    color: var(--ocean-deep); border-radius: 50px; padding: 8px 20px;
+    font-family: 'Fredoka One', sans-serif; font-size: 18px;
+    box-shadow: 0 4px 16px rgba(249,202,36,0.4);
+  }
+
+  /* TEXTAREA */
+  textarea {
+    width: 100%; border: 3px solid var(--ocean-light); border-radius: 16px;
+    padding: 14px; font-family: 'Nunito', sans-serif; font-size: 15px;
+    resize: vertical; min-height: 90px; color: var(--text-dark);
+    outline: none; transition: border-color 0.2s;
+  }
+  textarea:focus { border-color: var(--ocean-mid); }
+
+  /* CERTIFICATE */
+  .cert {
+    background: linear-gradient(135deg, #fff9e6, #fff3cd);
+    border: 6px solid var(--sun-yellow); border-radius: 28px;
+    padding: 36px 28px; text-align: center; width: 100%; max-width: 600px;
+    box-shadow: 0 12px 40px rgba(249,202,36,0.3);
+    position: relative; overflow: hidden;
+  }
+  .cert::before {
+    content: '🌊🌊🌊🌊🌊🌊🌊🌊🌊🌊';
+    position: absolute; top: 12px; left: 0; right: 0;
+    font-size: 18px; letter-spacing: 2px; opacity: 0.3;
+  }
+  .cert::after {
+    content: '🌊🌊🌊🌊🌊🌊🌊🌊🌊🌊';
+    position: absolute; bottom: 12px; left: 0; right: 0;
+    font-size: 18px; letter-spacing: 2px; opacity: 0.3;
+  }
+  .cert h2 { color: var(--ocean-deep); font-size: 28px; margin-bottom: 6px; }
+  .cert .cert-name { font-size: 26px; font-weight: 800; color: var(--sun-warm); margin: 12px 0; }
+  .cert .cert-rank { font-family: 'Fredoka One', sans-serif; font-size: 22px; color: var(--ocean-mid); }
+  .cert .cert-score { font-size: 52px; font-family: 'Fredoka One', sans-serif; color: var(--ocean-deep); }
+  .cert-stars { font-size: 32px; margin: 8px 0; }
+
+  /* SITUASI CARDS */
+  .situasi-options { display: flex; flex-direction: column; gap: 12px; }
+  .situasi-card {
+    background: white; border: 3px solid var(--ocean-light); border-radius: 20px;
+    padding: 18px 20px; cursor: pointer; display: flex; align-items: center; gap: 16px;
+    transition: all 0.2s; font-family: 'Nunito', sans-serif;
+  }
+  .situasi-card:hover { border-color: var(--ocean-mid); transform: translateX(6px); box-shadow: var(--shadow); }
+  .situasi-card.picked-correct { border-color: var(--leaf); background: #f0fff4; }
+  .situasi-card.picked-wrong { border-color: var(--coral); background: #fff5f5; }
+  .situasi-card .s-icon { font-size: 36px; }
+  .situasi-card .s-text { font-size: 15px; font-weight: 700; color: var(--text-dark); }
+
+  /* TAHAP 2050 */
+  .mission2050 {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    padding: 20px; background: rgba(255,255,255,0.1); border-radius: 20px;
+    width: 100%; max-width: 600px;
+  }
+  .fish-icon { font-size: 26px; animation: fishBob 2s ease-in-out infinite; }
+  .trash-icon-sm { font-size: 22px; animation: trashBobSm 2.5s ease-in-out infinite; }
+  @keyframes fishBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @keyframes trashBobSm { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg) translateY(-4px); } }
+
+  /* FLOW NAV */
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+  /* INPUT NAME SCREEN */
+  input[type=text] {
+    width: 100%; border: 3px solid var(--ocean-light); border-radius: 16px;
+    padding: 14px 18px; font-family: 'Nunito', sans-serif; font-size: 18px;
+    outline: none; color: var(--text-dark); text-align: center;
+    transition: border-color 0.2s;
+  }
+  input[type=text]:focus { border-color: var(--ocean-mid); }
+
+  /* MODAL for CARA BERMAIN */
+  .modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 999;
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal.open { display: flex; }
+  .modal-inner {
+    background: white; border-radius: 28px; padding: 32px 28px;
+    max-width: 480px; width: 100%; max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    animation: popIn 0.3s ease;
+  }
+  .modal-inner h2 { color: var(--ocean-deep); font-size: 24px; margin-bottom: 16px; }
+  .cara-item { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
+  .cara-num {
+    background: var(--ocean-mid); color: white; width: 30px; height: 30px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px; flex-shrink: 0; margin-top: 2px;
+  }
+  .cara-item p { font-size: 14px; line-height: 1.6; color: var(--text-dark); }
+
+  /* TOAST */
+  #toast {
+    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--ocean-deep); color: white; padding: 14px 28px;
+    border-radius: 50px; font-size: 15px; font-weight: 700; z-index: 999;
+    transition: transform 0.4s; pointer-events: none; white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 480px) {
+    .compare-grid { grid-template-columns: 1fr 1fr; }
+    .compare-card .scene-big { font-size: 36px; }
+    .ocean-scene { height: 240px; }
+    .cert h2 { font-size: 22px; }
+  }
+
+  /* COUNTER for tahap 1 */
+  .counter-badge {
+    background: var(--ocean-deep); color: var(--sun-yellow);
+    border-radius: 50px; padding: 6px 18px;
+    font-family: 'Fredoka One', sans-serif; font-size: 18px;
+    display: inline-block; margin: 0 auto;
+  }
+
+  /* SCENE SITUASI T2 */
+  .situasi2-wrap { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 600px; }
+  .situasi2-card {
+    background: var(--card-bg); border-radius: 20px; padding: 20px;
+    border: 3px solid rgba(255,255,255,0.8); box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 16px;
+  }
+  .situasi2-card .scene-emoji { font-size: 52px; }
+  .situasi2-card .scene-desc { font-size: 14px; font-weight: 700; color: var(--text-dark); line-height: 1.5; }
+  .situasi2-card.highlight-good { border-color: var(--leaf); }
+  .situasi2-card.highlight-bad { border-color: var(--coral); }
+
+</style>
+</head>
+<body>
+
+<!-- Wave Background -->
+<div class="wave-bg">
+  <svg viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,40 C180,80 360,0 540,40 C720,80 900,0 1080,40 C1260,80 1440,20 1440,40 L1440,80 L0,80 Z" fill="rgba(255,255,255,0.08)"/>
+    <path d="M0,55 C120,30 240,70 360,50 C480,30 600,70 720,55 C840,40 960,65 1080,50 C1200,35 1320,65 1440,50 L1440,80 L0,80 Z" fill="rgba(255,255,255,0.05)"/>
+  </svg>
+</div>
+
+<!-- Bubbles -->
+<div id="bubbles"></div>
+
+<!-- Score Bar -->
+<div id="scorebar">
+  <div>
+    <div class="label">Markah</div>
+    <div class="value" id="sb-score">0</div>
+  </div>
+  <div>
+    <div class="label">Gelaran</div>
+    <div class="badge" id="sb-rank">🌱 Pembantu Laut</div>
+  </div>
+  <div>
+    <div class="label">Tahap</div>
+    <div class="value" id="sb-level">1/5</div>
+  </div>
+</div>
+
+<!-- MODAL CARA BERMAIN -->
+<div class="modal" id="modal-cara">
+  <div class="modal-inner">
+    <h2>🎮 Cara Bermain</h2>
+    <div class="cara-item">
+      <div class="cara-num">1</div>
+      <p><strong>Tahap 1 - Misi Membersihkan Laut:</strong> Klik sampah plastik di laut untuk membersihkannya. Setiap sampah = +10 markah!</p>
+    </div>
+    <div class="cara-item">
+      <div class="cara-num">2</div>
+      <p><strong>Tahap 2 - Siapa Penyebab?</strong> Pilih situasi yang betul tentang punca pencemaran laut.</p>
+    </div>
+    <div class="cara-item">
+      <div class="cara-num">3</div>
+      <p><strong>Tahap 3 - Detektif Laut:</strong> Bandingkan dua laut dan jawab soalan pemerhatian.</p>
+    </div>
+    <div class="cara-item">
+      <div class="cara-num">4</div>
+      <p><strong>Tahap 4 - Cabaran Wira:</strong> Buat keputusan bijak dalam situasi kehidupan sebenar.</p>
+    </div>
+    <div class="cara-item">
+      <div class="cara-num">5</div>
+      <p><strong>Tahap Akhir - Misi 2050:</strong> Jawab soalan KBAT dan tulis refleksi diri kamu.</p>
+    </div>
+    <div style="margin-top:8px;padding:14px;background:#fff9e6;border-radius:16px;border:2px solid var(--sun-yellow);">
+      <p style="font-size:14px;"><strong>🏆 Sistem Ganjaran:</strong><br>
+      🌱 0-100 = Pembantu Laut<br>
+      🐟 101-200 = Penjaga Laut<br>
+      🐢 201-300 = Wira Laut<br>
+      👑 301+ = Wira Alam Sekitar Hebat</p>
+    </div>
+    <div class="btn-row" style="margin-top:20px;">
+      <button class="btn btn-primary" onclick="closeModal('modal-cara')">Faham! Boleh Mula ✨</button>
+    </div>
+  </div>
+</div>
+
+<!-- INFO POPUP (Trash collected) -->
+<div class="info-popup" id="info-popup" style="display:none;" onclick="closeInfoPopup()">
+  <div class="inner" onclick="event.stopPropagation()">
+    <div class="emoji-big" id="popup-emoji">🐢</div>
+    <h3 id="popup-title">Terima kasih!</h3>
+    <p id="popup-text">Penyu sering menyangka beg plastik ialah ubur-ubur.</p>
+    <button class="btn btn-primary" onclick="closeInfoPopup()">OK, Faham! 👍</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast">✅ Betul!</div>
+
+
+<!-- ========== SCREEN 0: SPLASH ========== -->
+<div class="screen active" id="screen-splash">
+  <div style="height: 60px;"></div>
+  <div style="font-size: 72px; animation: sunPulse 2s ease-in-out infinite;">🌊</div>
+  <h1 class="main">🌊 WIRA LAUT</h1>
+  <h1 style="font-size: clamp(18px,4vw,28px);">Selamatkan Laut Kita!</h1>
+  <p class="subtext">Hai Wira Alam Sekitar! 👋 Laut kita sedang menghadapi masalah pencemaran plastik. Bolehkah anda membantu menyelamatkannya?</p>
+  
+  <div style="display:flex; gap:16px; flex-wrap:wrap; justify-content:center; margin-top:10px;">
+    <div style="text-align:center;">
+      <div style="font-size:40px; animation: fishBob 2s ease-in-out infinite;">🐢</div>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-size:40px; animation: fishBob 2.5s ease-in-out infinite;">🐟</div>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-size:40px; animation: fishBob 1.8s ease-in-out infinite;">🐳</div>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-size:40px; animation: fishBob 2.2s ease-in-out infinite;">🦀</div>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-size:40px; animation: fishBob 2.8s ease-in-out infinite;">🪼</div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary btn-lg" onclick="goToNameEntry()">▶ MULA PERMAINAN</button>
+    <button class="btn btn-secondary" onclick="openModal('modal-cara')">🎖 CARA BERMAIN</button>
+  </div>
+</div>
+
+<!-- ========== SCREEN: NAME ENTRY ========== -->
+<div class="screen" id="screen-name">
+  <div style="height:70px;"></div>
+  <div style="font-size:64px;">👤</div>
+  <h1 style="font-size: clamp(24px,6vw,36px);">Siapa Wira Kita?</h1>
+  <p class="subtext">Masukkan nama kamu untuk mulakan misi!</p>
+  <div class="card">
+    <h3>✏️ Nama Kamu:</h3>
+    <input type="text" id="player-name-input" placeholder="Contoh: Ali, Siti, Kamu..." maxlength="30">
+    <div class="btn-row" style="margin-top:16px;">
+      <button class="btn btn-primary btn-lg" onclick="startGame()">🚀 Mulakan Misi!</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== SCREEN 1: TAHAP 1 - MISI MEMBERSIHKAN LAUT ========== -->
+<div class="screen" id="screen-t1">
+  <div style="height:70px;"></div>
+  <div class="level-badge">🌊 Tahap 1 daripada 5</div>
+  <h1 style="font-size: clamp(22px,5vw,32px);">🗑️ Misi Membersihkan Laut!</h1>
+  <p class="subtext">Klik semua sampah plastik untuk membersihkan laut. Setiap sampah = +10 markah!</p>
+  
+  <div style="display:flex; gap:16px; align-items:center;">
+    <div class="counter-badge">🗑️ Sampah: <span id="trash-count">8</span> lagi</div>
+  </div>
+
+  <div class="ocean-scene" id="ocean-scene">
+    <div class="sun">☀️</div>
+    <div class="clouds">☁️</div>
+    <div class="fish-swim">🐟</div>
+    <!-- Trash items injected by JS -->
+  </div>
+
+  <!-- After all trash collected -->
+  <div class="card" id="t1-complete" style="display:none;">
+    <h2>🎉 Laut Sudah Bersih!</h2>
+    <p>Tahniah! Anda berjaya mengumpul semua sampah. Sekarang mari kita jawab soalan KBAT!</p>
+  </div>
+
+  <!-- Q1 -->
+  <div class="card" id="t1-q1" style="display:none;">
+    <h3>🧠 Soalan KBAT 1</h3>
+    <p><strong>Apakah yang mungkin berlaku jika semakin banyak plastik berada di laut?</strong></p>
+    <div class="options" id="t1-q1-opts">
+      <button class="option-btn" onclick="answerQ('t1-q1','A','B')"><span class="option-letter">A</span>Bilangan penyu akan bertambah</button>
+      <button class="option-btn" onclick="answerQ('t1-q1','B','B')"><span class="option-letter">B</span>Lebih banyak haiwan laut mungkin cedera atau mati</button>
+      <button class="option-btn" onclick="answerQ('t1-q1','C','B')"><span class="option-letter">C</span>Laut akan menjadi lebih dalam</button>
+    </div>
+    <div class="feedback correct" id="t1-q1-fb-c">🌟 Syabas! Anda berjaya menghubungkan punca dengan kesannya. Plastik merbahaya untuk hidupan laut!</div>
+    <div class="feedback wrong" id="t1-q1-fb-w">💪 Cuba lagi! Plastik menyebabkan haiwan laut cedera dan mati kerana mereka memakannya atau terjerat.</div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="card" id="t1-q2" style="display:none;">
+    <h3>🧠 Soalan KBAT 2</h3>
+    <p><strong>Mengapakah plastik menjadi masalah besar kepada alam sekitar?</strong></p>
+    <div class="options" id="t1-q2-opts">
+      <button class="option-btn" onclick="answerQ('t1-q2','A','B')"><span class="option-letter">A</span>Plastik boleh hilang dalam beberapa hari</button>
+      <button class="option-btn" onclick="answerQ('t1-q2','B','B')"><span class="option-letter">B</span>Plastik mengambil masa yang sangat lama untuk terurai</button>
+      <button class="option-btn" onclick="answerQ('t1-q2','C','B')"><span class="option-letter">C</span>Plastik membantu haiwan mencari makanan</button>
+    </div>
+    <div class="feedback correct" id="t1-q2-fb-c">♻️ Tepat sekali! Plastik boleh mengambil masa 400-1000 tahun untuk terurai. Ia kekal di alam sekitar sangat lama!</div>
+    <div class="feedback wrong" id="t1-q2-fb-w">🤔 Tidak tepat. Plastik mengambil masa beratus-ratus tahun untuk terurai, menjadikannya sangat bahaya.</div>
+    <div class="btn-row" id="t1-next" style="margin-top:14px; display:none;">
+      <button class="btn btn-primary" onclick="goToLevel(2)">Tahap 2 ➡️</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== SCREEN 2: TAHAP 2 - SIAPA PENYEBAB? ========== -->
+<div class="screen" id="screen-t2">
+  <div style="height:70px;"></div>
+  <div class="level-badge">🔍 Tahap 2 daripada 5</div>
+  <h1 style="font-size: clamp(22px,5vw,32px);">🕵️ Siapa Penyebab Pencemaran?</h1>
+  <p class="subtext">Perhatikan situasi berikut dan jawab soalan!</p>
+
+  <div class="situasi2-wrap">
+    <div class="situasi2-card highlight-good">
+      <div class="scene-emoji">♻️</div>
+      <div>
+        <div class="scene-desc">✅ <strong>Situasi A</strong><br>Seorang murid membuang botol ke dalam <strong>tong sampah</strong>.</div>
+      </div>
+    </div>
+    <div class="situasi2-card highlight-bad">
+      <div class="scene-emoji">😢</div>
+      <div>
+        <div class="scene-desc">❌ <strong>Situasi B</strong><br>Seorang murid membuang botol ke dalam <strong>longkang</strong>.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="card" id="t2-q1">
+    <h3>🧠 Soalan KBAT 1</h3>
+    <p><strong>Ali membuang botol ke dalam longkang. Beberapa hari kemudian botol itu ditemui di laut. Apakah kesimpulan terbaik?</strong></p>
+    <div class="options" id="t2-q1-opts">
+      <button class="option-btn" onclick="answerQ('t2-q1','A','B')"><span class="option-letter">A</span>Longkang tidak berkaitan dengan laut</button>
+      <button class="option-btn" onclick="answerQ('t2-q1','B','B')"><span class="option-letter">B</span>Sampah yang dibuang di darat boleh sampai ke laut</button>
+      <button class="option-btn" onclick="answerQ('t2-q1','C','B')"><span class="option-letter">C</span>Laut menghasilkan botol plastik sendiri</button>
+    </div>
+    <div class="feedback correct" id="t2-q1-fb-c">💡 Pandai! Longkang mengalir ke sungai, dan sungai mengalir ke laut. Setiap sampah di darat boleh berakhir di laut!</div>
+    <div class="feedback wrong" id="t2-q1-fb-w">🤔 Cuba berfikir semula. Longkang → sungai → laut. Sampah di darat boleh sampai ke laut melalui sistem air.</div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="card" id="t2-q2" style="display:none;">
+    <h3>🧠 Soalan KBAT 2</h3>
+    <p><strong>Jika anda menjadi ketua kampung, apakah tindakan paling berkesan untuk mengurangkan pencemaran plastik?</strong></p>
+    <div class="options" id="t2-q2-opts">
+      <button class="option-btn" onclick="answerQ('t2-q2','A','A')"><span class="option-letter">A</span>Menambah lebih banyak tong sampah</button>
+      <button class="option-btn" onclick="answerQ('t2-q2','B','A')"><span class="option-letter">B</span>Tidak melakukan apa-apa</button>
+      <button class="option-btn" onclick="answerQ('t2-q2','C','A')"><span class="option-letter">C</span>Membenarkan orang membuang sampah ke sungai</button>
+    </div>
+    <div class="feedback correct" id="t2-q2-fb-c">👑 Pemimpin yang baik mencari penyelesaian kepada masalah. Menambah tong sampah memberi kemudahan kepada orang ramai untuk membuang sampah dengan betul!</div>
+    <div class="feedback wrong" id="t2-q2-fb-w">🤔 Seorang pemimpin yang baik perlu mengambil tindakan positif. Menambah tong sampah adalah langkah praktikal yang berkesan!</div>
+    <div class="btn-row" id="t2-next" style="margin-top:14px; display:none;">
+      <button class="btn btn-primary" onclick="goToLevel(3)">Tahap 3 ➡️</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== SCREEN 3: TAHAP 3 - DETEKTIF LAUT ========== -->
+<div class="screen" id="screen-t3">
+  <div style="height:70px;"></div>
+  <div class="level-badge">🔬 Tahap 3 daripada 5</div>
+  <h1 style="font-size: clamp(22px,5vw,32px);">🔍 Detektif Laut!</h1>
+  <p class="subtext">Bandingkan dua keadaan laut dan buat kesimpulan!</p>
+
+  <div class="compare-grid">
+    <div class="compare-card good">
+      <div class="scene-big">🌊✨</div>
+      <h4 style="color:var(--leaf);">LAUT A</h4>
+      <div class="details">✔ Bersih<br>✔ Banyak ikan 🐟🐠🐡<br>✔ Haiwan sihat 🐢🦈</div>
+    </div>
+    <div class="compare-card bad">
+      <div class="scene-big">🌊🗑️</div>
+      <h4 style="color:var(--coral);">LAUT B</h4>
+      <div class="details">✖ Banyak plastik 🥤🛍️<br>✖ Sedikit ikan 😔<br>✖ Haiwan cedera 🤕</div>
+    </div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="card" id="t3-q1">
+    <h3>🧠 Soalan KBAT 1</h3>
+    <p><strong>Apakah bukti yang menunjukkan Laut A lebih sihat daripada Laut B?</strong></p>
+    <div class="options" id="t3-q1-opts">
+      <button class="option-btn" onclick="answerQ('t3-q1','A','A')"><span class="option-letter">A</span>Banyak ikan dan air lebih bersih</button>
+      <button class="option-btn" onclick="answerQ('t3-q1','B','A')"><span class="option-letter">B</span>Ada lebih banyak plastik</button>
+      <button class="option-btn" onclick="answerQ('t3-q1','C','A')"><span class="option-letter">C</span>Warna laut lebih gelap</button>
+    </div>
+    <div class="feedback correct" id="t3-q1-fb-c">🎯 Tepat! Anda telah menggunakan pemerhatian yang tepat. Banyak ikan dan air bersih adalah bukti laut yang sihat!</div>
+    <div class="feedback wrong" id="t3-q1-fb-w">🔍 Lihat semula! Tanda-tanda laut sihat ialah banyak hidupan laut dan air yang bersih, bukan plastik!</div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="card" id="t3-q2" style="display:none;">
+    <h3>🧠 Soalan KBAT 2</h3>
+    <p><strong>Jika Laut B terus tercemar selama 10 tahun lagi, apakah yang mungkin berlaku?</strong></p>
+    <div class="options" id="t3-q2-opts">
+      <button class="option-btn" onclick="answerQ('t3-q2','A','B')"><span class="option-letter">A</span>Haiwan laut semakin banyak</button>
+      <button class="option-btn" onclick="answerQ('t3-q2','B','B')"><span class="option-letter">B</span>Hidupan laut semakin berkurangan</button>
+      <button class="option-btn" onclick="answerQ('t3-q2','C','B')"><span class="option-letter">C</span>Plastik akan bertukar menjadi ikan</button>
+    </div>
+    <div class="feedback correct" id="t3-q2-fb-c">🌟 Hebat! Anda berjaya membuat ramalan berdasarkan bukti. Pencemaran yang berterusan akan memusnahkan ekosistem laut!</div>
+    <div class="feedback wrong" id="t3-q2-fb-w">🤔 Fikirkan akibat jangka panjang. Pencemaran yang semakin teruk akan menyebabkan hidupan laut berkurangan.</div>
+    <div class="btn-row" id="t3-next" style="margin-top:14px; display:none;">
+      <button class="btn btn-primary" onclick="goToLevel(4)">Tahap 4 ➡️</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== SCREEN 4: TAHAP 4 - CABARAN WIRA ========== -->
+<div class="screen" id="screen-t4">
+  <div style="height:70px;"></div>
+  <div class="level-badge">🦸 Tahap 4 daripada 5</div>
+  <h1 style="font-size: clamp(22px,5vw,32px);">💪 Cabaran Wira Alam Sekitar!</h1>
+  <p class="subtext">Buat keputusan terbaik dalam situasi kehidupan sebenar!</p>
+
+  <!-- Situasi 1 -->
+  <div class="card" id="t4-s1">
+    <h3>🎯 Situasi 1 daripada 3</h3>
+    <p style="margin-bottom:14px;">Anda ingin membeli minuman. Apakah pilihan anda?</p>
+    <div class="situasi-options">
+      <div class="situasi-card" onclick="answerSituasi('t4-s1','A','A')">
+        <div class="s-icon">🍶</div>
+        <div class="s-text">A. Membawa botol air sendiri</div>
+      </div>
+      <div class="situasi-card" onclick="answerSituasi('t4-s1','B','A')">
+        <div class="s-icon">🥤</div>
+        <div class="s-text">B. Membeli botol plastik sekali guna setiap hari</div>
+      </div>
+    </div>
+    <div class="feedback correct" id="t4-s1-fb-c">♻️ Bagus sekali! Membawa botol sendiri menjimatkan penggunaan plastik dan menjimatkan wang anda juga!</div>
+    <div class="feedback wrong" id="t4-s1-fb-w">💡 Pilihan yang lebih baik ialah membawa botol sendiri! Ini menjimatkan plastik sekali guna yang mencemari laut.</div>
+  </div>
+
+  <!-- Situasi 2 -->
+  <div class="card" id="t4-s2" style="display:none;">
+    <h3>🎯 Situasi 2 daripada 3</h3>
+    <p style="margin-bottom:14px;">Anda melihat rakan membuang sampah ke sungai. Apakah tindakan anda?</p>
+    <div class="situasi-options">
+      <div class="situasi-card" onclick="answerSituasi('t4-s2','A','B')">
+        <div class="s-icon">😶</div>
+        <div class="s-text">A. Membiarkannya</div>
+      </div>
+      <div class="situasi-card" onclick="answerSituasi('t4-s2','B','B')">
+        <div class="s-icon">🤝</div>
+        <div class="s-text">B. Menegur dengan sopan dan menerangkan kesannya</div>
+      </div>
+      <div class="situasi-card" onclick="answerSituasi('t4-s2','C','B')">
+        <div class="s-icon">🗑️</div>
+        <div class="s-text">C. Ikut membuang sampah</div>
+      </div>
+    </div>
+    <div class="feedback correct" id="t4-s2-fb-c">🌟 Wira Sejati! Menegur dengan sopan adalah tindakan bertanggungjawab. Anda bukan sahaja menjaga alam sekitar, tetapi membantu rakan menjadi lebih baik!</div>
+    <div class="feedback wrong" id="t4-s2-fb-w">💪 Sebagai Wira Alam Sekitar, adalah lebih baik untuk menegur rakan dengan sopan dan menerangkan kesan buruk perbuatannya.</div>
+  </div>
+
+  <!-- Situasi 3 -->
+  <div class="card" id="t4-s3" style="display:none;">
+    <h3>🎯 Situasi 3 daripada 3</h3>
+    <p style="margin-bottom:14px;">Anda pergi membeli-belah. Apakah pilihan anda?</p>
+    <div class="situasi-options">
+      <div class="situasi-card" onclick="answerSituasi('t4-s3','A','A')">
+        <div class="s-icon">👜</div>
+        <div class="s-text">A. Membawa beg guna semula</div>
+      </div>
+      <div class="situasi-card" onclick="answerSituasi('t4-s3','B','A')">
+        <div class="s-icon">🛍️</div>
+        <div class="s-text">B. Menggunakan beg plastik</div>
+      </div>
+    </div>
+    <div class="feedback correct" id="t4-s3-fb-c">🌿 Pilihan yang sangat bijak! Beg guna semula boleh digunakan beratus kali dan mengurangkan pencemaran plastik dengan ketara!</div>
+    <div class="feedback wrong" id="t4-s3-fb-w">♻️ Lebih baik membawa beg guna semula! Satu beg plastik boleh mengambil masa 1000 tahun untuk terurai di alam sekitar.</div>
+    <div class="btn-row" id="t4-next" style="margin-top:14px; display:none;">
+      <button class="btn btn-primary" onclick="goToLevel(5)">Tahap Akhir ➡️</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== SCREEN 5: TAHAP AKHIR - MISI 2050 ========== -->
+<div class="screen" id="screen-t5">
+  <div style="height:70px;"></div>
+  <div class="level-badge">🌍 Tahap Akhir - Misi 2050</div>
+  <h1 style="font-size: clamp(22px,5vw,32px);">🔮 Misi 2050!</h1>
+  <p class="subtext">Pada tahun 2050, plastik di laut mungkin melebihi jumlah ikan!</p>
+
+  <div class="mission2050" id="mission2050-display">
+    <!-- Fish and trash rendered by JS -->
+  </div>
+
+  <div class="card" style="text-align:center; background: linear-gradient(135deg, #fff9e6, #fff3cd); border-color: var(--sun-yellow);">
+    <div style="font-size:48px; margin-bottom:8px;">⚠️</div>
+    <p><strong>"Jika manusia terus membuang plastik ke laut, pada tahun 2050 plastik mungkin melebihi jumlah ikan di laut!"</strong></p>
+    <p style="margin-top:8px; color: var(--text-mid); font-size:13px;">— Kajian Ellen MacArthur Foundation</p>
+  </div>
+
+  <!-- Q1 -->
+  <div class="card" id="t5-q1">
+    <h3>🧠 Soalan KBAT - Pelan Tindakan</h3>
+    <p><strong>Jika anda ialah Wira Alam Sekitar, apakah pelan terbaik untuk membantu laut?</strong></p>
+    <div class="options" id="t5-q1-opts">
+      <button class="option-btn" onclick="answerQ('t5-q1','A','A')"><span class="option-letter">A</span>Kurangkan penggunaan plastik dan galakkan orang lain melakukan perkara yang sama</button>
+      <button class="option-btn" onclick="answerQ('t5-q1','B','A')"><span class="option-letter">B</span>Tunggu orang lain membersihkan laut</button>
+      <button class="option-btn" onclick="answerQ('t5-q1','C','A')"><span class="option-letter">C</span>Buang plastik ke sungai supaya hilang</button>
+    </div>
+    <div class="feedback correct" id="t5-q1-fb-c">🦸 Anda ialah Wira Alam Sekitar yang sejati! Tindakan individu yang bergabung bersama boleh mengubah dunia! Setiap pilihan kecil memberi impak besar.</div>
+    <div class="feedback wrong" id="t5-q1-fb-w">💪 Ingat - setiap orang boleh membuat perubahan! Mengurangkan plastik dan mengajak orang lain adalah cara terbaik.</div>
+  </div>
+
+  <!-- Refleksi -->
+  <div class="card" id="t5-refleksi" style="display:none;">
+    <h3>💭 Refleksi Kendiri</h3>
+    <p style="margin-bottom:12px;"><strong>Apakah SATU tindakan yang boleh anda lakukan mulai hari ini untuk membantu laut?</strong></p>
+    <textarea id="refleksi-text" placeholder="Contoh: Saya akan membawa botol air sendiri ke sekolah setiap hari..."></textarea>
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="btn btn-green" onclick="submitRefleksi()">✅ Hantar Refleksi</button>
+    </div>
+  </div>
+
+  <!-- Bonus Inkuiri -->
+  <div class="card" id="t5-bonus" style="display:none;">
+    <h3>🌟 BONUS: Cabaran Wira Laut</h3>
+    <div style="background: #fff9e6; border-radius:12px; padding:14px; margin-bottom:14px; border-left:4px solid var(--sun-yellow);">
+      <p>"Sebuah pantai dipenuhi sampah plastik selepas cuti sekolah."</p>
+    </div>
+    <p style="margin-bottom:10px;"><strong>1. Mengapa perkara ini boleh berlaku?</strong></p>
+    <textarea id="bonus-q1" placeholder="Tulis pendapat anda di sini..." style="min-height:70px; margin-bottom:12px;"></textarea>
+    <p style="margin-bottom:10px;"><strong>2. Cadangkan DUA cara untuk menyelesaikan masalah tersebut.</strong></p>
+    <textarea id="bonus-q2" placeholder="Cara 1: ...\nCara 2: ..." style="min-height:90px;"></textarea>
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="btn btn-primary" onclick="submitBonus()">🏆 Selesaikan Misi!</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== SCREEN: SIJIL ========== -->
+<div class="screen" id="screen-cert">
+  <div style="height:70px;"></div>
+  <div style="font-size:64px; animation: sunPulse 2s ease-in-out infinite;">🏆</div>
+  <h1 style="font-size: clamp(24px,6vw,40px);">Tahniah!</h1>
+  
+  <div class="cert" id="cert-card">
+    <h2>🌊 SIJIL WIRA LAUT 🌊</h2>
+    <p style="color:var(--text-mid); font-size:14px;">Ini mengesahkan bahawa</p>
+    <div class="cert-name" id="cert-player-name">Wira Laut</div>
+    <p style="color:var(--text-mid); font-size:14px;">telah berjaya menamatkan</p>
+    <p style="font-weight:800; color:var(--ocean-deep); font-size:16px;">🌊 WIRA LAUT: Selamatkan Laut Kita! 🌊</p>
+    <div class="cert-score" id="cert-score">0</div>
+    <p style="color:var(--text-mid); font-size:13px;">Markah</p>
+    <div class="cert-rank" id="cert-rank">🌱 Pembantu Laut</div>
+    <div class="cert-stars" id="cert-stars">⭐⭐⭐</div>
+    <div style="margin-top:16px; padding:14px; background:rgba(255,255,255,0.8); border-radius:16px; border:2px dashed var(--ocean-light);">
+      <p style="font-size:14px; font-style:italic; color:var(--ocean-deep);">
+        "Apabila saya memilih untuk membawa botol air sendiri, saya sebenarnya sedang membantu melindungi hidupan laut. Saya ialah Wira Alam Sekitar!" 💪
+      </p>
+    </div>
+    <div style="margin-top:10px; font-size:13px; color:var(--text-mid);" id="cert-date"></div>
+  </div>
+
+  <div class="card">
+    <h2>📊 Ringkasan Misi</h2>
+    <div id="score-summary" style="font-size:15px; line-height:2; color:var(--text-dark);"></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary btn-lg" onclick="restartGame()">🔄 Main Semula</button>
+  </div>
+</div>
+
+
+<script>
+// ============ STATE ============
+let state = {
+  playerName: '',
+  score: 0,
+  trashCollected: 0,
+  totalTrash: 8,
+  correctAnswers: 0,
+  totalQuestions: 0,
+  refleksi: '',
+  bonusAnswered: false,
+  scoreBreakdown: {
+    trash: 0,
+    kbat: 0,
+    levels: 0
+  }
+};
+
+const TRASH_ITEMS = [
+  {emoji:'🥤', name:'Botol plastik', fact:'Botol plastik memerlukan 450 tahun untuk terurai!', character:'🐟', charName:'Ikan'},
+  {emoji:'🛍️', name:'Beg plastik', fact:'Penyu sering menyangka beg plastik ialah ubur-ubur.', character:'🐢', charName:'Penyu'},
+  {emoji:'🧃', name:'Kotak minuman', fact:'Straw plastik terlalu kecil untuk dikitar semula.', character:'🦀', charName:'Ketam'},
+  {emoji:'🍱', name:'Bekas makanan', fact:'Plastik mikro dari bekas makanan masuk ke dalam tubuh ikan.', character:'🐳', charName:'Ikan Paus'},
+  {emoji:'🥤', name:'Cawan plastik', fact:'1 juta botol plastik dibeli setiap minit di seluruh dunia!', character:'🪼', charName:'Ubur-ubur'},
+  {emoji:'🛍️', name:'Beg plastik', fact:'Beg plastik memerlukan 1000 tahun untuk terurai di tanah.', character:'🦑', charName:'Sotong'},
+  {emoji:'🧃', name:'Straw plastik', fact:'Lebih 8 juta tan plastik dibuang ke laut setiap tahun!', character:'🐠', charName:'Ikan Badut'},
+  {emoji:'🍫', name:'Pembalut plastik', fact:'Haiwan laut boleh mati kerana memakan plastik yang disangka makanan.', character:'🐡', charName:'Ikan Buntal'},
+];
+
+const RANKS = [
+  {min:0, max:100, rank:'🌱 Pembantu Laut', stars:'⭐'},
+  {min:101, max:200, rank:'🐟 Penjaga Laut', stars:'⭐⭐'},
+  {min:201, max:300, rank:'🐢 Wira Laut', stars:'⭐⭐⭐'},
+  {min:301, max:9999, rank:'👑 Wira Alam Sekitar Hebat', stars:'⭐⭐⭐⭐⭐'},
+];
+
+function getRank(score) {
+  return RANKS.find(r => score >= r.min && score <= r.max) || RANKS[3];
+}
+
+// ============ BUBBLES ============
+function createBubbles() {
+  const container = document.getElementById('bubbles');
+  for(let i = 0; i < 8; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = 8 + Math.random() * 20;
+    b.style.width = size + 'px';
+    b.style.height = size + 'px';
+    b.style.left = Math.random() * 100 + '%';
+    b.style.animationDuration = (6 + Math.random() * 10) + 's';
+    b.style.animationDelay = (Math.random() * 8) + 's';
+    container.appendChild(b);
+  }
+}
+
+// ============ SCREEN NAV ============
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function goToNameEntry() {
+  showScreen('screen-name');
+}
+
+function startGame() {
+  const name = document.getElementById('player-name-input').value.trim();
+  state.playerName = name || 'Wira Laut';
+  document.getElementById('scorebar').style.display = 'flex';
+  updateScoreBar();
+  goToLevel(1);
+}
+
+function goToLevel(lvl) {
+  addScore(50); // level completion bonus
+  state.scoreBreakdown.levels += 50;
+  updateScoreBar();
+
+  if(lvl === 1) { setupLevel1(); showScreen('screen-t1'); document.getElementById('sb-level').textContent='1/5'; }
+  else if(lvl === 2) { showScreen('screen-t2'); document.getElementById('sb-level').textContent='2/5'; }
+  else if(lvl === 3) { showScreen('screen-t3'); document.getElementById('sb-level').textContent='3/5'; }
+  else if(lvl === 4) { showScreen('screen-t4'); document.getElementById('sb-level').textContent='4/5'; }
+  else if(lvl === 5) { setupLevel5(); showScreen('screen-t5'); document.getElementById('sb-level').textContent='5/5'; }
+}
+
+// ============ SCORE ============
+function addScore(pts) {
+  state.score += pts;
+  document.getElementById('sb-score').textContent = state.score;
+  const rank = getRank(state.score);
+  document.getElementById('sb-rank').textContent = rank.rank;
+}
+
+function updateScoreBar() {
+  document.getElementById('sb-score').textContent = state.score;
+  const rank = getRank(state.score);
+  document.getElementById('sb-rank').textContent = rank.rank;
+}
+
+// ============ TOAST ============
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ============ MODAL ============
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ============ LEVEL 1: OCEAN TRASH ============
+let trashClickCount = 0;
+let currentTrashInfo = null;
+let pendingPopupCallback = null;
+
+function setupLevel1() {
+  trashClickCount = 0;
+  document.getElementById('trash-count').textContent = state.totalTrash;
+  document.getElementById('t1-complete').style.display = 'none';
+  document.getElementById('t1-q1').style.display = 'none';
+  document.getElementById('t1-q2').style.display = 'none';
+
+  const scene = document.getElementById('ocean-scene');
+  // Remove old trash
+  scene.querySelectorAll('.trash-item').forEach(el => el.remove());
+
+  const positions = [
+    {left:'8%', top:'45%'}, {left:'25%', top:'30%'}, {left:'55%', top:'55%'},
+    {left:'75%', top:'35%'}, {left:'40%', top:'65%'}, {left:'15%', top:'65%'},
+    {left:'65%', top:'70%'}, {left:'85%', top:'55%'}
+  ];
+
+  TRASH_ITEMS.forEach((item, i) => {
+    const el = document.createElement('div');
+    el.className = 'trash-item';
+    el.style.left = positions[i].left;
+    el.style.top = positions[i].top;
+    el.style.animationDelay = (i * 0.4) + 's';
+    el.textContent = item.emoji;
+    el.title = item.name;
+    el.addEventListener('click', () => collectTrash(el, item, positions[i]));
+    scene.appendChild(el);
+  });
+}
+
+function collectTrash(el, item, pos) {
+  el.classList.add('collected');
+  trashClickCount++;
+  state.trashCollected++;
+  state.scoreBreakdown.trash += 10;
+  addScore(10);
+
+  // Score pop
+  const pop = document.createElement('div');
+  pop.className = 'score-pop';
+  pop.textContent = '+10';
+  pop.style.left = pos.left;
+  pop.style.top = pos.top;
+  document.getElementById('ocean-scene').appendChild(pop);
+  setTimeout(() => pop.remove(), 1100);
+
+  document.getElementById('trash-count').textContent = state.totalTrash - trashClickCount;
+
+  // Play a little sound via AudioContext
+  playBeep(800, 0.1, 'sine');
+
+  setTimeout(() => {
+    showInfoPopup(item, () => {
+      if(trashClickCount >= state.totalTrash) {
+        document.getElementById('t1-complete').style.display = 'block';
+        setTimeout(() => {
+          document.getElementById('t1-q1').style.display = 'block';
+          scrollToEl('t1-q1');
+        }, 600);
+      }
+    });
+  }, 300);
+}
+
+// ============ INFO POPUP ============
+function showInfoPopup(item, callback) {
+  pendingPopupCallback = callback;
+  document.getElementById('popup-emoji').textContent = item.character;
+  document.getElementById('popup-title').textContent = `Terima kasih, kata ${item.charName}!`;
+  document.getElementById('popup-text').textContent = item.fact;
+  document.getElementById('info-popup').style.display = 'flex';
+}
+
+function closeInfoPopup() {
+  document.getElementById('info-popup').style.display = 'none';
+  if(pendingPopupCallback) { pendingPopupCallback(); pendingPopupCallback = null; }
+}
+
+// ============ Q&A SYSTEM ============
+function answerQ(qId, chosen, correct) {
+  const isCorrect = chosen === correct;
+  const opts = document.getElementById(qId + '-opts');
+  opts.querySelectorAll('.option-btn').forEach(btn => btn.classList.add('disabled'));
+
+  if(isCorrect) {
+    opts.querySelectorAll('.option-btn').forEach(btn => {
+      if(btn.textContent.includes(chosen)) btn.classList.add('correct');
+    });
+    document.getElementById(qId + '-fb-c').style.display = 'block';
+    addScore(5);
+    state.scoreBreakdown.kbat += 5;
+    state.correctAnswers++;
+    showToast('✅ Syabas! +5 markah');
+    playBeep(1000, 0.08, 'sine');
+  } else {
+    opts.querySelectorAll('.option-btn').forEach(btn => {
+      if(btn.textContent.includes(chosen)) btn.classList.add('wrong');
+      if(btn.textContent.includes(correct)) btn.classList.add('correct');
+    });
+    document.getElementById(qId + '-fb-w').style.display = 'block';
+    showToast('💪 Cuba lagi!');
+    playBeep(300, 0.1, 'square');
+  }
+  state.totalQuestions++;
+
+  // Show next card
+  setTimeout(() => {
+    const nextMap = {
+      't1-q1': () => { document.getElementById('t1-q2').style.display='block'; scrollToEl('t1-q2'); },
+      't1-q2': () => { document.getElementById('t1-next').style.display='flex'; },
+      't2-q1': () => { document.getElementById('t2-q2').style.display='block'; scrollToEl('t2-q2'); },
+      't2-q2': () => { document.getElementById('t2-next').style.display='flex'; },
+      't3-q1': () => { document.getElementById('t3-q2').style.display='block'; scrollToEl('t3-q2'); },
+      't3-q2': () => { document.getElementById('t3-next').style.display='flex'; },
+      't5-q1': () => { document.getElementById('t5-refleksi').style.display='block'; scrollToEl('t5-refleksi'); },
+    };
+    if(nextMap[qId]) nextMap[qId]();
+  }, 1400);
+}
+
+// ============ SITUASI Q&A ============
+let situasiState = { s1done: false, s2done: false, s3done: false };
+
+function answerSituasi(sId, chosen, correct) {
+  const isCorrect = chosen === correct;
+  const cards = document.querySelectorAll(`#${sId} .situasi-card`);
+  cards.forEach(c => {
+    c.style.pointerEvents = 'none';
+    const letter = c.querySelector('.s-text').textContent.split('.')[0];
+    if(letter === correct) c.classList.add('picked-correct');
+    if(letter === chosen && chosen !== correct) c.classList.add('picked-wrong');
+  });
+
+  if(isCorrect) {
+    document.getElementById(sId + '-fb-c').style.display = 'block';
+    addScore(5);
+    state.scoreBreakdown.kbat += 5;
+    showToast('🌟 Pilihan yang bijak! +5 markah');
+    playBeep(900, 0.08, 'sine');
+  } else {
+    document.getElementById(sId + '-fb-w').style.display = 'block';
+    showToast('💡 Lihat maklum balas!');
+    playBeep(300, 0.1, 'square');
+  }
+  state.totalQuestions++;
+
+  setTimeout(() => {
+    if(sId === 't4-s1') { document.getElementById('t4-s2').style.display='block'; scrollToEl('t4-s2'); }
+    else if(sId === 't4-s2') { document.getElementById('t4-s3').style.display='block'; scrollToEl('t4-s3'); }
+    else if(sId === 't4-s3') { document.getElementById('t4-next').style.display='flex'; }
+  }, 1400);
+}
+
+// ============ LEVEL 5 ============
+function setupLevel5() {
+  const container = document.getElementById('mission2050-display');
+  container.innerHTML = '';
+  // 10 fish
+  for(let i=0;i<10;i++) {
+    const f = document.createElement('span');
+    f.className = 'fish-icon';
+    f.textContent = ['🐟','🐠','🐡','🐳','🐬','🦈','🐙','🦑'][i%8];
+    f.style.animationDelay = (i*0.3)+'s';
+    container.appendChild(f);
+  }
+  // 15 trash
+  for(let i=0;i<15;i++) {
+    const t = document.createElement('span');
+    t.className = 'trash-icon-sm';
+    t.textContent = ['🥤','🛍️','🧃','🍱','🧴','🪣'][i%6];
+    t.style.animationDelay = (i*0.2)+'s';
+    container.appendChild(t);
+  }
+}
+
+function submitRefleksi() {
+  const txt = document.getElementById('refleksi-text').value.trim();
+  if(!txt) { showToast('✏️ Sila tulis refleksi anda!'); return; }
+  state.refleksi = txt;
+  showToast('💚 Terima kasih atas refleksi anda!');
+  document.getElementById('t5-refleksi').querySelector('button').textContent = '✅ Refleksi Dihantar!';
+  document.getElementById('t5-refleksi').querySelector('button').disabled = true;
+  setTimeout(() => {
+    document.getElementById('t5-bonus').style.display = 'block';
+    scrollToEl('t5-bonus');
+  }, 800);
+}
+
+function submitBonus() {
+  const q1 = document.getElementById('bonus-q1').value.trim();
+  const q2 = document.getElementById('bonus-q2').value.trim();
+  if(!q1 || !q2) { showToast('✏️ Sila jawab kedua-dua soalan!'); return; }
+  addScore(20);
+  showToast('🏆 Tahniah! Misi Bonus Selesai! +20 markah');
+  playBeep(1200, 0.1, 'sine');
+  setTimeout(() => showCertificate(), 1200);
+}
+
+// ============ CERTIFICATE ============
+function showCertificate() {
+  const rank = getRank(state.score);
+  document.getElementById('cert-player-name').textContent = state.playerName;
+  document.getElementById('cert-score').textContent = state.score;
+  document.getElementById('cert-rank').textContent = rank.rank;
+  document.getElementById('cert-stars').textContent = rank.stars;
+  document.getElementById('cert-date').textContent = '📅 ' + new Date().toLocaleDateString('ms-MY', {year:'numeric',month:'long',day:'numeric'});
+
+  const accuracy = state.totalQuestions > 0 ? Math.round((state.correctAnswers/state.totalQuestions)*100) : 100;
+  document.getElementById('score-summary').innerHTML = `
+    🗑️ Sampah dikumpul: ${state.trashCollected} × 10 = <strong>${state.scoreBreakdown.trash} markah</strong><br>
+    🧠 Soalan KBAT: ${state.correctAnswers}/${state.totalQuestions} betul = <strong>${state.scoreBreakdown.kbat} markah</strong><br>
+    🏁 Bonus tamat tahap: <strong>${state.scoreBreakdown.levels} markah</strong><br>
+    📊 Ketepatan Jawapan: <strong>${accuracy}%</strong><br>
+    🏆 Jumlah Markah: <strong style="color:var(--ocean-deep);font-size:20px;">${state.score}</strong>
+  `;
+  document.getElementById('sb-level').textContent = '✅ Tamat!';
+  showScreen('screen-cert');
+  playBeep(600, 0.15, 'sine');
+  setTimeout(() => playBeep(800, 0.15, 'sine'), 200);
+  setTimeout(() => playBeep(1000, 0.15, 'sine'), 400);
+}
+
+// ============ RESTART ============
+function restartGame() {
+  state = {
+    playerName: state.playerName,
+    score: 0,
+    trashCollected: 0,
+    totalTrash: 8,
+    correctAnswers: 0,
+    totalQuestions: 0,
+    refleksi: '',
+    bonusAnswered: false,
+    scoreBreakdown: { trash:0, kbat:0, levels:0 }
+  };
+  trashClickCount = 0;
+  updateScoreBar();
+  // Reset all feedback and hidden divs
+  document.querySelectorAll('.feedback').forEach(f => f.style.display = 'none');
+  document.querySelectorAll('.option-btn, .situasi-card').forEach(b => {
+    b.classList.remove('correct','wrong','picked-correct','picked-wrong','disabled');
+    b.style.pointerEvents = '';
+  });
+  ['t1-complete','t1-q1','t1-q2','t1-next',
+   't2-q2','t2-next','t3-q2','t3-next',
+   't4-s2','t4-s3','t4-next',
+   't5-refleksi','t5-bonus'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.style.display = 'none';
+  });
+  document.getElementById('t2-q1').style.display = 'block';
+  document.getElementById('t3-q1').style.display = 'block';
+  document.getElementById('t4-s1').style.display = 'block';
+  document.getElementById('t5-q1').style.display = 'block';
+  document.getElementById('refleksi-text').value = '';
+  document.getElementById('bonus-q1').value = '';
+  document.getElementById('bonus-q2').value = '';
+  document.getElementById('player-name-input').value = state.playerName;
+
+  // Reset situasi card buttons
+  document.querySelectorAll('.situasi-card').forEach(c => c.style.pointerEvents = '');
+
+  showScreen('screen-splash');
+  document.getElementById('scorebar').style.display = 'none';
+}
+
+// ============ UTILS ============
+function scrollToEl(id) {
+  setTimeout(() => {
+    const el = document.getElementById(id);
+    if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  }, 100);
+}
+
+// Simple audio beep
+let audioCtx = null;
+function playBeep(freq, volume, type) {
+  try {
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.type = type || 'sine';
+    osc.frequency.value = freq;
+    gain.gain.value = volume;
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+    osc.stop(audioCtx.currentTime + 0.25);
+  } catch(e) {}
+}
+
+// ============ INIT ============
+createBubbles();
+// Stagger bubble animations
+document.querySelectorAll('.bubble').forEach((b,i) => {
+  b.style.animationDelay = (i * 1.5) + 's';
+});
+</script>
+</body>
+</html>
